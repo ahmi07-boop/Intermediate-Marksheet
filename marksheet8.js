@@ -134,7 +134,7 @@ profileInput.addEventListener("change", () => {
 });
 
 removeImageBtn.addEventListener("click", () => {
-  profileInput.value = "";       // clears the file input
+  profileInput.value = "";
   previewImg.src = "";
   previewImg.style.display = "none";
   removeImageBtn.style.display = "none";
@@ -182,7 +182,7 @@ form.addEventListener("submit", (e) => {
   if (!validateInputs(name, marks, profilePic)) return;
 
   const total = Object.values(marks).reduce((a,b)=>a+b,0);
-  const percentage = Number(((total/1100)*100).toFixed(2)); // explicit number
+  const percentage = Number(((total/1100)*100).toFixed(2));
   let grade="Fail";
   if (percentage>=80) grade="A+";
   else if (percentage>=70) grade="A";
@@ -192,10 +192,16 @@ form.addEventListener("submit", (e) => {
   const reader = new FileReader();
   reader.onload = function(event){
     const imgURL = event.target.result;
+
+    const logoURL = "BISE Karachi Logo.png";
+    const stampURL = "Stamp.webp"; // ✅ provide your own stamp image file
+
     document.body.innerHTML = `
       <div class="card">
         <div class="header">
-          <h2>Board of Intermediate Education</h2>
+          <img src="${logoURL}" class="logo" alt="Logo">
+          <h2>BOARD OF INTERMEDIATE EDUCATION KARACHI</h2>
+          <h5>H.S.C PART - I & II INTERMEDIATE EDUCATION (Annual - 2022)
           <p>Statement of Marks</p>
         </div>
         <div class="profile">
@@ -217,6 +223,21 @@ form.addEventListener("submit", (e) => {
           <p><b>Percentage:</b> ${percentage}%</p>
           <p><b>Grade:</b> ${grade}</p>
         </div>
+       <div class="signatures"> 
+        <div>
+          <hr>
+          <p>Prepared By IT Department</p>
+          <hr>
+          <p>Checked By</p>
+        </div>
+        <div>
+          <hr>
+          <p>Controller of Examinations</p>
+          <p style="margin-top:20px;"><b>Date: </b><span id="autoDate"></span></p>
+          <img src="${stampURL}" class="stamp" alt="Official Stamp">
+        </div>
+      </div>
+        <button id="printBtn">🖨 Print Out</button>
         <button id="downloadBtn">⬇ Download PDF</button>
       </div>
     `;
@@ -237,35 +258,125 @@ form.addEventListener("submit", (e) => {
         transform:scale(1.03);
         box-shadow:0 0 40px #00ffcc, 0 0 80px #00ffaa;
       }
-      .header { text-align:center; margin-bottom:15px; }
+      .header {
+        text-align:center;
+        margin-bottom:15px;
+      }
+      .header .logo {
+        width:80px;
+        height:80px;
+        object-fit:contain;
+        margin-bottom:10px;
+      }
+      .header h2 {
+        margin:0;
+        position: relative;
+        display: inline-block;
+        color: #fff;
+        font-family: "Georgia", "Times New Roman", serif;
+      }
+      .header h5 {
+        margin:30px;
+        position: relative;
+        display: inline-block;
+        color: #fff;
+      }
+      .header h2::after {
+        content: "";
+        position: absolute;
+        left: 0;
+        bottom: -6px;
+        width: 100%;
+        height: 3px;
+        background: #00ffcc;
+        box-shadow: 0 0 8px #00ffcc, 0 0 16px #00ffaa;
+      }
+      .header p {
+        margin:30px;
+        position: relative;
+        display: inline-block;
+        color: #fff;
+        font-weight: bold;
+        font-size: 28px;
+      }
+      .header p::after {
+        content: "";
+        position: absolute;
+        left: 0;
+        bottom: -4px;
+        width: 100%;
+        height: 2px;
+        background: #00ffaa;
+        box-shadow: 0 0 6px #00ffaa, 0 0 12px #00ffcc;
+      }
       .profile { text-align:center; margin-bottom:20px; }
       .profile img {
         width:120px; height:120px; border-radius:50%;
         border:3px solid #00ffcc; margin-bottom:10px;
-        object-fit:cover;
-        object-position:center;
+        object-fit:cover; object-position:center;
       }
       table { width:100%; border-collapse:collapse; margin-bottom:20px; }
       table th, table td {
         border:1px solid #444; padding:10px; text-align:center;
       }
       table th { background:#00ffcc; color:#000; }
-      .result { text-align:center; font-size:1.1em; font-weight:bold; }
-      #downloadBtn {
-        display:block; margin:20px auto 0; padding:12px 20px;
-        border:none; border-radius:10px; background:#00ffcc;
-        color:#000; font-weight:bold; cursor:pointer;
-        transition:transform 0.3s, box-shadow 0.3s;
+      .result { text-align:center; font-size:1.1em; font-weight:bold; margin-bottom:20px; }
+      .signatures {
+        display:flex;
+        justify-content:space-between;
+        margin:30px 20px 10px;
       }
-      #downloadBtn:hover {
-        transform:scale(1.05);
-        box-shadow:0 0 15px #00ffcc, 0 0 30px #00ffaa;
+      .signatures div {
+        text-align:center;
+        width:45%;
+      }
+      .signatures hr {
+        border:none;
+        border-top:2px solid #00ffcc;
+        margin-top:45px;
+        margin-bottom:10px;
+      }
+      .stamp {
+        margin-top:15px;
+        width:100px;
+        height:100px;
+        object-fit:contain;
+        opacity:0.8;
+      }
+      #printBtn, #downloadBtn {
+        display:block; margin:12px auto; padding:12px 20px;
+        border:none; border-radius:10px; font-weight:bold;
+        cursor:pointer; transition:transform 0.3s, box-shadow 0.3s;
+      }
+      #printBtn { background:#ffaa00; color:#000; }
+      #printBtn:hover { transform:scale(1.05); box-shadow:0 0 15px #ffaa00, 0 0 30px #ffcc66; }
+      #downloadBtn { background:#00ffcc; color:#000; }
+      #downloadBtn:hover { transform:scale(1.05); box-shadow:0 0 15px #00ffcc, 0 0 30px #00ffaa; }
+      @media print {
+        #printBtn, #downloadBtn { display:none !important; }
+        body { background:#fff !important; color:#000 !important; }
+        .card { box-shadow:none !important; border:1px solid #000 !important; }
       }
     `;
     document.head.appendChild(style);
 
+    // ✅ Autofill today's date
+    const today = new Date();
+    const formattedDate = today.toLocaleDateString("en-GB", {
+      day: "2-digit",
+      month: "2-digit",
+      year: "numeric"
+    });
+    document.getElementById("autoDate").textContent = formattedDate;
+
     showSuccess("✅ Marksheet generated successfully!");
 
+    // Print button logic
+    document.getElementById("printBtn").addEventListener("click", () => {
+      window.print();
+    });
+
+    // Download PDF button logic
     document.getElementById("downloadBtn").addEventListener("click",()=>{
       const card=document.querySelector(".card");
       html2canvas(card).then((canvas)=>{
